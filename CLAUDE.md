@@ -47,8 +47,14 @@ MAYO/
   Field.lean             GF(16) (Assay's field4) one element per byte: product table, nibble decode and encode, axpy
   KeyGen.lean            Key generation (executable): SHAKE256 for seed_pk and O, AES-128-CTR for P1 and P2, P3 = Upper(O^T (P1 O + P2))
   Whipping.lean          The tails of f(z) and the whipping schedules; multiplication by z^e (the matrices E_ij)
-  Sign.lean              Signing (executable): salt, t and Lambda, the linear system with L folded into M_0, SampleSolution, retries
+  Sign.lean              Signing (executable): salt, t and Lambda, the linear system with L folded into M_0, SampleSolution checked, retries
   Verify.lean            Verification (executable): P*(s) + L(Lambda, s) = t
+  FieldModel.lean        Bytes as elements of GF(16) (val); the table product, axpy and addInto (proofs)
+  Model.lean             m-vectors, dot products, E_ij as powers of z mod f(z), P1 x, L (proofs)
+  KeyGenModel.lean       Key generation's P3 is Assay's publicP3 (proofs)
+  VerifyModel.lean       evalPublicMap is Assay's whipped map plus the linear term (proofs)
+  SignModel.lean         The signer's linear system; A x = y puts the signature points on t (proofs)
+  Correctness.lean       Honest signatures verify, every parameter set (proofs)
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze

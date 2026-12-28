@@ -135,75 +135,103 @@ def dot (x w : ByteArray) (len : Nat) : ByteArray := Id.run do
     acc := axpy acc 0 x[r]! w (r * p.m) p.m
   return acc
 
-/-- The linear system of one signing attempt, from the vinegar vectors `vs` (each `n - o`
-elements), `L`, `Λ` (`n` columns) and the target `t`: the matrix `A` (`k o` columns, each an
-`m`-vector) and `y` (Algorithm 7, lines 25–39). -/
-def linearSystem (e : Expanded) (lm lam t : ByteArray) (vs : Array ByteArray) :
-    ByteArray × ByteArray := Id.run do
-  let (v, o, m, k) := (p.v, p.o, p.m, p.k)
-  -- `Mᵢ[:, c] = Σ_a vᵢ[a] L[a, c]`, and `M₀ += Λ_v O + Λ_o`.
-  let mut ms : Array ByteArray := #[]
-  for i in [0:k] do
-    let mut mi := ByteArray.mk (Array.replicate (o * m) 0)
-    for a in [0:v] do
-      for c in [0:o] do
-        mi := axpy mi (c * m) (vs[i]!)[a]! lm ((a * o + c) * m) m
-    if i == 0 then
-      for c in [0:o] do
-        for a in [0:v] do
-          mi := axpy mi (c * m) e.o[a * o + c]! lam (a * m) m
-        mi := addInto mi (c * m) lam ((v + c) * m) m
-    ms := ms.push mi
+/-- `Mᵢ`, the `m × o` matrix (columns of `m`-vectors) `Mᵢ[:, c] = Σ_a vᵢ[a] L[a, c]` of the
+vinegar vector `vi` (`n - o` elements), plus `Λ_v O + Λ_o` for `i = 0` (`first`): the linear
+term `L(Λ, s)` folded into `M₀` (Algorithm 7). -/
+def mMat (e : Expanded) (lm lam vi : ByteArray) (first : Bool) : ByteArray := Id.run do
+  let (v, o, m) := (p.v, p.o, p.m)
+  let mut mi := ByteArray.mk (Array.replicate (o * m) 0)
+  for a in [0:v] do
+    for c in [0:o] do
+      mi := axpy mi (c * m) vi[a]! lm ((a * o + c) * m) m
+  if first then
+    for c in [0:o] do
+      for a in [0:v] do
+        mi := axpy mi (c * m) e.o[a * o + c]! lam (a * m) m
+      mi := addInto mi (c * m) lam ((v + c) * m) m
+  return mi
+
+/-- The target `y = t - Σᵢ E_{i0} Λ vᵢ - Σ_{i ≤ j} E_{ij} uᵢⱼ` of the vinegar vectors `vs`, with
+`uᵢᵢ = vᵢᵀ P₁ vᵢ` and `uᵢⱼ = vᵢᵀ P₁ vⱼ + vⱼᵀ P₁ vᵢ` (Algorithm 7, lines 25–39). -/
+def targetVector (e : Expanded) (lam t : ByteArray) (vs : Array ByteArray) : ByteArray :=
+  Id.run do
+  let (v, m, k) := (p.v, p.m, p.k)
   let ws := vs.map (p.p1Times e)
   let mut y := t
-  let mut aCols := ByteArray.mk (Array.replicate (k * o * m) 0)
   for i in [0:k] do
     y := addInto y 0 (p.mulE i 0 (p.dot vs[i]! lam v)) 0 m
     for j in [i:k] do
       let u := if i == j then p.dot vs[i]! ws[i]! v else
         addInto (p.dot vs[i]! ws[j]! v) 0 (p.dot vs[j]! ws[i]! v) 0 m
       y := addInto y 0 (p.mulE i j u) 0 m
+  return y
+
+/-- The matrix `A` (`k o` columns, each an `m`-vector) of the matrices `ms`: column `c` of
+block `i` is `Σⱼ E_{ij} Mⱼ[:, c]` (`Z` is symmetric: the reference adds `E_{ij} Mⱼ` to block
+`i` and `E_{ij} Mᵢ` to block `j` for `i ≤ j`). -/
+def systemColumns (ms : Array ByteArray) : ByteArray := Id.run do
+  let (o, m, k) := (p.o, p.m, p.k)
+  let mut aCols := ByteArray.mk (Array.replicate (k * o * m) 0)
+  for i in [0:k] do
+    for j in [0:k] do
       for c in [0:o] do
         aCols := addInto aCols ((i * o + c) * m) (p.mulE i j (slice ms[j]! (c * m) m)) 0 m
-        if i != j then
-          aCols := addInto aCols ((j * o + c) * m) (p.mulE i j (slice ms[i]! (c * m) m)) 0 m
-  return (aCols, y)
+  return aCols
+
+/-- The linear system `A x = y` of one signing attempt, from the vinegar vectors `vs` (each
+`n - o` elements), `L`, `Λ` (`n` columns) and the target `t`. -/
+def linearSystem (e : Expanded) (lm lam t : ByteArray) (vs : Array ByteArray) :
+    ByteArray × ByteArray :=
+  let ms := (Array.range p.k).map fun i => p.mMat e lm lam vs[i]! (i == 0)
+  (p.systemColumns ms, p.targetVector e lam t vs)
 
 /-- The columns of `A` as rows: entry `(row, col)` at `row · k o + col`. -/
 def rowsOfColumns (aCols : ByteArray) : ByteArray :=
   let (cols, m) := (p.k * p.o, p.m)
   ⟨Array.ofFn (n := m * cols) fun idx => aCols[(idx.val % cols) * m + idx.val / cols]!⟩
 
+/-- The signature vectors `sᵢ = (vᵢ + O xᵢ) ‖ xᵢ`, concatenated, from the vinegar vectors `vs`
+and the oil parts `x` (`k o` elements). -/
+def signatureVectors (e : Expanded) (vs : Array ByteArray) (x : ByteArray) : ByteArray :=
+  let (v, o) := (p.v, p.o)
+  ⟨Array.ofFn (n := p.k * p.n) fun j =>
+    let (i, a) := (j.val / p.n, j.val % p.n)
+    if a < v then
+      (List.range o).foldl (fun acc c => acc ^^^ gmul e.o[a * o + c]! x[i * o + c]!) (vs[i]!)[a]!
+    else x[i * o + (a - v)]!⟩
+
+/-- One signing attempt, counter `ctr`, given the expanded key, `L`, the digest, the salt, `t`
+and `Λ`: the vinegar vectors and the randomness from
+`SHAKE256(digest ‖ salt ‖ seed_sk ‖ ctr)`, the linear system and `SampleSolution`; the
+signature if it gives a solution of `A x = y`. -/
+def signAttempt (e : Expanded) (lm digest salt t lam : ByteArray) (ctr : Nat) :
+    Option ByteArray :=
+  let (v, o, m, k) := (p.v, p.o, p.m, p.k)
+  let vBytes := Keccak.shake256 (digest ++ salt ++ e.skSeed ++ ByteArray.mk #[ctr.toUInt8])
+    (k * p.vBytes + p.rBytes)
+  let vs := (Array.range k).map fun i => decode (slice vBytes (i * p.vBytes) p.vBytes) v
+  let r := decode (slice vBytes (k * p.vBytes) p.rBytes) (k * o)
+  let (aCols, y) := p.linearSystem e lm lam t vs
+  match sampleSolution m (k * o) (p.rowsOfColumns aCols) y r with
+  | none => none
+  | some x =>
+    -- Accept only a solution: `A x = y`.
+    if p.dot x aCols (k * o) == y then some (encode (p.signatureVectors e vs x) ++ salt)
+    else none
+
 /-- Sign `msg` under the compact secret key `skSeed` with the randomizer `rnd` (`R` of
-Algorithm 7, `salt_bytes` bytes); `none` if all 256 attempts fail. -/
-def sign (skSeed msg rnd : ByteArray) : Option ByteArray := Id.run do
-  let (n, v, o, m, k) := (p.n, p.v, p.o, p.m, p.k)
+Algorithm 7, `salt_bytes` bytes): the first successful attempt of the counters
+`0, …, 255`; `none` if all fail. -/
+def sign (skSeed msg rnd : ByteArray) : Option ByteArray :=
+  let (n, m) := (p.n, p.m)
   let e := p.expand skSeed
-  let lm := p.lMat e
   let digest := Keccak.shake256 msg p.digestBytes
   let salt := Keccak.shake256 (digest ++ rnd ++ skSeed) p.saltBytes
   let h := Keccak.shake256 (digest ++ salt) (p.mBytes + 32)
   let t := decode h m
   let lam := decode (Rijndael.ctrXorKeystream .aes128 (slice h p.mBytes 16)
     (slice h (p.mBytes + 16) 16) (n * m / 2)) (n * m)
-  for ctr in [0:256] do
-    let vBytes := Keccak.shake256 (digest ++ salt ++ skSeed ++ ByteArray.mk #[ctr.toUInt8])
-      (k * p.vBytes + p.rBytes)
-    let vs := (Array.range k).map fun i => decode (slice vBytes (i * p.vBytes) p.vBytes) v
-    let r := decode (slice vBytes (k * p.vBytes) p.rBytes) (k * o)
-    let (aCols, y) := p.linearSystem e lm lam t vs
-    match sampleSolution m (k * o) (p.rowsOfColumns aCols) y r with
-    | none => pure ()
-    | some x =>
-      let mut s := ByteArray.empty
-      for i in [0:k] do
-        let mut vi := vs[i]!
-        for a in [0:v] do
-          for c in [0:o] do
-            vi := vi.set! a (vi[a]! ^^^ gmul e.o[a * o + c]! x[i * o + c]!)
-        s := s ++ vi ++ slice x (i * o) o
-      return some (encode s ++ salt)
-  return none
+  (List.range 256).findSome? (p.signAttempt e (p.lMat e) digest salt t lam)
 
 end ParamSet
 

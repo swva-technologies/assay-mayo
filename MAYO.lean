@@ -1,6 +1,7 @@
 module
 
 public import MAYO.Verify
+public import MAYO.Correctness
 
 /-!
 # MAYO

@@ -70,20 +70,17 @@ namespace ParamSet
 
 variable (p : ParamSet)
 
-/-- Multiply the `m`-vector `u` (an element of `R`) by `z^e`. -/
-def mulZPow (e : Nat) (u : ByteArray) : ByteArray := Id.run do
+/-- Multiply the `m`-vector `u` (an element of `R`) by `z`: shift the coefficients up and add
+`c · (c₀, c₁, c₂, c₃)` for the coefficient `c` that leaves the top. -/
+def mulZ (u : ByteArray) : ByteArray :=
   let m := p.m
   let tail := fTail m
-  let mut w := u
-  for _ in [0:e] do
-    let top := w[m - 1]!
-    let mut next := ByteArray.mk (Array.replicate m 0)
-    for c in [1:m] do
-      next := next.set! c w[c - 1]!
-    for c in [0:4] do
-      next := next.set! c (next[c]! ^^^ gmul top tail[c]!)
-    w := next
-  return w
+  let top := u[m - 1]!
+  ⟨Array.ofFn (n := m) fun c =>
+    (if c.val = 0 then 0 else u[c.val - 1]!) ^^^ (if c.val < 4 then gmul top tail[c.val]! else 0)⟩
+
+/-- Multiply the `m`-vector `u` (an element of `R`) by `z^e`. -/
+def mulZPow (e : Nat) (u : ByteArray) : ByteArray := p.mulZ^[e] u
 
 /-- `E_{ij} u`: multiply `u` by `z^{Z[i, j]}`. -/
 def mulE (i j : Nat) (u : ByteArray) : ByteArray := p.mulZPow (whipExponent p.k i j) u

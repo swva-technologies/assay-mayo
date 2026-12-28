@@ -41,8 +41,9 @@ One pull request per milestone, each with every test passing locally.
   the whipping schedule, the linear term `L(Λ, s)` (new in round 3), the solution sampler with
   the reference's echelon form and its retries; every KAT signature, verification and
   rejection cases.
-- **M3 bridge and correctness**: the byte-level functions compute Assay's
-  `Multivariate` public system and the whipped map; honest signatures verify.
+- **M3 bridge and correctness** (done): the byte-level functions compute Assay's
+  `Multivariate` public system and the whipped map (`Assay.Multivariate.Whipped`); honest
+  signatures verify (`verify_sign_of_mem`).
 - **M4 security**: EUF-CMA as in the specification's proof, with its assumptions named in
   Assay's problem library. MAYO keeps the salt when a signing attempt fails and retries the
   sampler's randomness, as round-3 UOV does, so the shape of UOV's proofs applies (EUF-NMA,

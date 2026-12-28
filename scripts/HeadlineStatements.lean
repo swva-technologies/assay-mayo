@@ -23,3 +23,14 @@ example :
       p.signatureBytes, MAYO.kilobytes p.expandedSecretKeyBytes,
       MAYO.kilobytes p.expandedPublicKeyBytes)) = MAYO.sizeTable :=
   MAYO.sizes_eq_table
+
+-- Honest signatures verify, for every parameter set.
+example {p : MAYO.ParamSet} (hp : p ∈ MAYO.allParamSets) (skSeed msg rnd sig : ByteArray)
+    (h : p.sign skSeed msg rnd = some sig) : p.verify (p.publicKeyOf skSeed) msg sig = true :=
+  MAYO.verify_sign_of_mem hp skSeed msg rnd sig h
+
+-- Honest signatures verify, for every parameter set with `o ≤ n`, `k > 0` and `m` even.
+example (p : MAYO.ParamSet) (hon : p.o ≤ p.n) (hk : 0 < p.k) (hm : p.m % 2 = 0)
+    (skSeed msg rnd sig : ByteArray) (h : p.sign skSeed msg rnd = some sig) :
+    p.verify (p.publicKeyOf skSeed) msg sig = true :=
+  p.verify_sign hon hk hm skSeed msg rnd sig h
