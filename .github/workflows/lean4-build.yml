@@ -1,0 +1,27 @@
+name: Lean 4 Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    # Pin to the Assay commit of lakefile.lean.
+    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@ccef6b03fca4249cebb4ab505e31748e440e0cdb
+    with:
+      roots: MAYO
+      source-dirs: MAYO scripts
+      # Fetches the official KATs from NIST's package (SHA-256 checked) and checks the layout,
+      # the harness's seeds and messages of every set; keys and signatures join once the model
+      # has them.
+      test-command: >-
+        ./scripts/fetch_kat.sh && lake build kat &&
+        KAT_KEYGEN_TESTS=0 KAT_SIGN_TESTS=0 KAT_VERIFY_TESTS=0 KAT_REJECT_TESTS=0 lake exe kat
