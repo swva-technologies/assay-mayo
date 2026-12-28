@@ -15,7 +15,7 @@ concurrency:
 jobs:
   gates:
     # Pin to the Assay commit of lakefile.lean.
-    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@ccef6b03fca4249cebb4ab505e31748e440e0cdb
+    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@f939c300ef6280fae39fcd88985d8bf0a9669a4e
     with:
       roots: MAYO
       source-dirs: MAYO scripts
