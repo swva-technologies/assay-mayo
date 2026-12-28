@@ -14,16 +14,18 @@ how much to run.
 
 open Assay.Kat
 
-/-- The runner's view of one parameter set. Key generation, signing and verification are not
-modelled yet, so only the files' layout and the harness's seeds and messages can be checked
-(run with zero key, signature, verification and rejection tests). -/
+/-- The runner's view of one parameter set: key generation from `salt_bytes` bytes of the
+NIST generator (`MAYO.ParamSet.publicKeyOf`). Signing and verification are not modelled yet
+(run with zero signature, verification and rejection tests). -/
 def scheme (p : MAYO.ParamSet) : SignatureScheme where
   name := p.name
   rspFile := System.FilePath.mk s!"PQCsignKAT_{p.secretKeyBytes}_{p.name}.rsp"
   publicKeyBytes := p.publicKeyBytes
   secretKeyBytes := p.secretKeyBytes
   signatureLength := .fixed p.signatureBytes
-  keygen _ := none
+  keygen rng :=
+    let (seed, rng) := Harness.nist.draw rng p.skSeedBytes
+    some ((p.publicKeyOf seed, seed), rng)
   sign _ _ _ := none
   verify _ _ _ := false
   signedLayout := .signatureFirst

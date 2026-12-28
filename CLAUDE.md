@@ -44,6 +44,8 @@ Before committing any `.lean` file, build that module with `lake build <Module.P
 MAYO.lean                Root import file
 MAYO/
   Parameters.lean        The four round-3 parameter sets; sizes proved equal to the reference's constants and the specification's table
+  Field.lean             GF(16) (Assay's field4) one element per byte: product table, nibble decode and encode, axpy
+  KeyGen.lean            Key generation (executable): SHAKE256 for seed_pk and O, AES-128-CTR for P1 and P2, P3 = Upper(O^T (P1 O + P2))
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze

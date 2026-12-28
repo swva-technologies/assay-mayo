@@ -20,8 +20,8 @@ jobs:
       roots: MAYO
       source-dirs: MAYO scripts
       # Fetches the official KATs from NIST's package (SHA-256 checked) and checks the layout,
-      # the harness's seeds and messages of every set; keys and signatures join once the model
-      # has them.
+      # the harness's seeds and messages and every key pair of every set (about 2 minutes);
+      # signatures join once the model has them.
       test-command: >-
         ./scripts/fetch_kat.sh && lake build kat &&
-        KAT_KEYGEN_TESTS=0 KAT_SIGN_TESTS=0 KAT_VERIFY_TESTS=0 KAT_REJECT_TESTS=0 lake exe kat
+        KAT_KEYGEN_TESTS=100 KAT_SIGN_TESTS=0 KAT_VERIFY_TESTS=0 KAT_REJECT_TESTS=0 lake exe kat
