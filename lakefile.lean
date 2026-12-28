@@ -16,7 +16,7 @@ package assayMayo where
 -- The Assay framework at a pinned commit; Mathlib and VCVio come through it at its pins.
 -- Keep `lean-toolchain` equal to Assay's, and pin `.github/workflows/lean4-build.yml` to the
 -- same commit.
-require assay from git "https://github.com/swva-technologies/assay" @ "2268608943040c03f6a64752512bcc621604f3e2"
+require assay from git "https://github.com/swva-technologies/assay" @ "7434ecfcf7c3324c5f87ca7afd8290a5a7f8a2d2"
 
 @[default_target]
 lean_lib MAYO where

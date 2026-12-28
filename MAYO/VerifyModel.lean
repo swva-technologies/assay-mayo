@@ -103,8 +103,8 @@ theorem val_pTimes (hon : p.o ≤ p.n) (p1 p2 p3 x : ByteArray) (j : Nat) :
       ((List.range' 0 p.o).map fun a => ((List.range' a (p.o - a)).map fun b =>
         axpyTerm ((p.v + a) * p.m) x[p.v + b]! p3 (triIndex p.o a b * p.m) p.m j).sum).sum := by
   rw [pTimes_eq_foldl, (p.addsTerm_pTimes_oil hon p3 x).val_apply
-    ((p.addsTerm_pTimes_rows p1 p2 x) _ (size_zeros _)).1,
-    (p.addsTerm_pTimes_rows p1 p2 x).val_apply (size_zeros _), getElem!_replicate_zero,
+    ((p.addsTerm_pTimes_rows p1 p2 x) _ (size_mk_replicate _ _)).1,
+    (p.addsTerm_pTimes_rows p1 p2 x).val_apply (size_mk_replicate _ _), getElem!_replicate_zero,
     val_zero, zero_add]
 
 /-- **`pTimes` computes `Pₖ x`** on the vinegar rows. -/
@@ -239,7 +239,7 @@ theorem mvec_evalPublicMap (hon : p.o ≤ p.n) (hk : 0 < p.k) (p1 p2 p3 lam : By
     AddsTerm.foldl _ fun _ _ => (AddsTerm.addInto _ _ (by omega)).comp
       (AddsTerm.foldl _ fun _ _ => AddsTerm.addInto _ _ (by omega))
   funext k
-  rw [mvec, evalPublicMap_eq_foldl, hadd.val_apply (size_zeros _), getElem!_replicate_zero,
+  rw [mvec, evalPublicMap_eq_foldl, hadd.val_apply (size_mk_replicate _ _), getElem!_replicate_zero,
     val_zero, zero_add]
   simp only [sum_map_range'_zero, sum_map_range'_eq_sum_ite, Nat.zero_add, addTerm_zero,
     mvec_mulE_zero p hk, mvec_mulE, Pi.add_apply, whippedEval, linearTerm, Finset.sum_apply,

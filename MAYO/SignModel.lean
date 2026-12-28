@@ -73,16 +73,17 @@ theorem mvec_mMat (e : Expanded) (lm lam vi : ByteArray) (first : Bool) (c : Fin
       (AddsTerm.foldl _ fun _ _ => AddsTerm.axpy _ _ _ (block_end_le (by simp at hc; omega))).comp
         (AddsTerm.addInto _ _ (block_end_le (by simp at hc; omega)))
   funext k
-  have hb := (hbase _ (size_zeros (p.o * p.m))).1
+  have hb := (hbase _ (size_mk_replicate (p.o * p.m) 0)).1
   rw [mvec, mMat_eq_foldl]
   dsimp only
   cases first
   · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
-    rw [hbase.val_apply (size_zeros _), getElem!_replicate_zero, val_zero, zero_add]
+    rw [hbase.val_apply (size_mk_replicate _ _), getElem!_replicate_zero, val_zero, zero_add]
     simp only [sum_map_range'_zero, axpyTerm_block k.isLt, Fin.val_inj, Finset.sum_ite_eq',
       Finset.mem_univ, ↓reduceIte]
   · simp only [↓reduceIte]
-    rw [hlam.val_apply hb, hbase.val_apply (size_zeros _), getElem!_replicate_zero, val_zero,
+    rw [hlam.val_apply hb, hbase.val_apply (size_mk_replicate _ _), getElem!_replicate_zero,
+      val_zero,
       zero_add]
     simp only [sum_map_range'_zero, axpyTerm_block k.isLt, addTerm_block k.isLt, Fin.val_inj,
       Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_add_distrib,
@@ -146,7 +147,7 @@ theorem mvec_systemColumns (ms : Array ByteArray) (i : Fin p.k) (c : Fin p.o) :
       ∑ j : Fin p.k, p.whipMap i j (p.mvec ms[j.val]! (c.val * p.m)) := by
   funext k
   simp only [mvec, Finset.sum_apply]
-  rw [systemColumns_eq_foldl, (p.addsTerm_systemColumns ms).val_apply (size_zeros _),
+  rw [systemColumns_eq_foldl, (p.addsTerm_systemColumns ms).val_apply (size_mk_replicate _ _),
     getElem!_replicate_zero, val_zero, zero_add]
   simp only [addTerm_block k.isLt, sum_map_range'_zero, row_index_eq_iff, ite_and,
     Finset.sum_ite_irrel, Finset.sum_const_zero, Fin.val_inj, Finset.sum_ite_eq',

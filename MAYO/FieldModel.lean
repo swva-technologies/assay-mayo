@@ -77,10 +77,6 @@ theorem reduced_and_15 (b : UInt8) : Reduced (b &&& 15) := by
   rw [UInt8.toNat_and]
   exact lt_of_le_of_lt Nat.and_le_right (by decide)
 
-/-- Products in `GF(16)` are below `16`. -/
-theorem mul_lt_16 (a b : Nat) : BinaryField.field4.mul a b < 16 :=
-  BinaryField.field4.mul_lt BinaryField.field4_wellFormed a b
-
 /-- Entry `16 a + b` of the table, for `a, b < 16`. -/
 theorem getElem!_mulTable {a b : Nat} (ha : a < 16) (hb : b < 16) :
     mulTable[16 * a + b]! = (BinaryField.field4.mul a b).toUInt8 := by
@@ -94,15 +90,17 @@ theorem reduced_getElem!_mulTable {a b : Nat} (ha : a < 16) (hb : b < 16) :
     Reduced mulTable[16 * a + b]! := by
   unfold Reduced
   simp only [getElem!_mulTable ha hb, UInt8.toNat_ofNat']
-  exact lt_of_le_of_lt (Nat.mod_le _ _) (mul_lt_16 _ _)
+  exact lt_of_le_of_lt (Nat.mod_le _ _) (show BinaryField.field4.mul _ _ < 16 from
+      BinaryField.field4.mul_lt BinaryField.field4_wellFormed _ _)
 
 /-- Entry `16 a + b` of the table stands for the product. -/
 theorem val_getElem!_mulTable {a b : Nat} (ha : a < 16) (hb : b < 16) :
     val mulTable[16 * a + b]! = BinaryField.field4.elem a * BinaryField.field4.elem b := by
+  have hlt : BinaryField.field4.mul a b < 16 :=
+    BinaryField.field4.mul_lt BinaryField.field4_wellFormed a b
   unfold val
   simp only [getElem!_mulTable ha hb, UInt8.toNat_ofNat']
-  rw [Nat.mod_eq_of_lt (lt_trans (mul_lt_16 _ _) (by norm_num)),
-    Nat.mod_eq_of_lt (mul_lt_16 _ _)]
+  rw [Nat.mod_eq_of_lt (lt_trans hlt (by norm_num)), Nat.mod_eq_of_lt hlt]
   exact BinaryField.elem_mul _ BinaryField.field4_wellFormed _ _
 
 /-- Products are reduced. -/
@@ -113,7 +111,8 @@ theorem reduced_gmul (a b : UInt8) : Reduced (gmul a b) := by
 /-- **The product table computes the product.** -/
 theorem val_gmul (a b : UInt8) : val (gmul a b) = val a * val b := by
   unfold gmul
-  rw [val_getElem!_mulTable (uint8_toNat_and_0xf_lt a) (uint8_toNat_and_0xf_lt b), uint8_toNat_and_0xf,
+  rw [val_getElem!_mulTable (uint8_toNat_and_0xf_lt a) (uint8_toNat_and_0xf_lt b),
+    uint8_toNat_and_0xf,
     uint8_toNat_and_0xf]
   rfl
 
@@ -139,7 +138,8 @@ theorem val_axpy (acc : ByteArray) (off : Nat) (c : UInt8) (x : ByteArray) (xOff
   · simp only [beq_iff_eq, hc, ↓reduceIte]
     rw [getElem!_pointwise _ _ _ _ h]
     split
-    · rw [val_xor, val_getElem!_mulTable (uint8_toNat_and_0xf_lt c) (uint8_toNat_and_0xf_lt _), uint8_toNat_and_0xf,
+    · rw [val_xor, val_getElem!_mulTable (uint8_toNat_and_0xf_lt c) (uint8_toNat_and_0xf_lt _),
+        uint8_toNat_and_0xf,
         uint8_toNat_and_0xf]
       rfl
     · rw [add_zero]

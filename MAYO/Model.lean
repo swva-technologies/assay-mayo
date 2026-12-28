@@ -30,10 +30,6 @@ open Assay Assay.Kat.Bytes Assay.Multivariate Matrix
 /-- `d` elements of `x` from offset `off`, as a vector. -/
 noncomputable def vecOf (x : ByteArray) (off d : Nat) : Fin d → K := fun i => val x[off + i.val]!
 
-/-- The zero array has its length. -/
-@[simp] theorem size_zeros (n : Nat) : (ByteArray.mk (Array.replicate n 0)).size = n :=
-  Array.size_replicate
-
 /-- An `axpy` into block `q'` of length `m` adds to position `q m + k` (`k < m`) only if
 `q' = q`. -/
 theorem axpyTerm_block {m k : Nat} (hk : k < m) (q q' : Nat) (c : UInt8) (x : ByteArray)
@@ -212,7 +208,7 @@ theorem dot_eq_foldl (x w : ByteArray) (len : Nat) : p.dot x w len =
 @[simp] theorem size_dot (x w : ByteArray) (len : Nat) : (p.dot x w len).size = p.m := by
   rw [dot_eq_foldl, size_foldl_of_size (fun r acc => axpy acc 0 x[r]! w (r * p.m) p.m)
     (fun _ _ => size_axpy ..)]
-  exact size_zeros _
+  exact size_mk_replicate _ _
 
 /-- **`dot` is a linear combination**: `Σ_{r < len} x[r] w_r` for the `m`-vectors `w_r`. -/
 theorem mvec_dot (x w : ByteArray) (len : Nat) :
@@ -220,7 +216,7 @@ theorem mvec_dot (x w : ByteArray) (len : Nat) :
   funext k
   simp only [mvec, Nat.zero_add, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [dot_eq_foldl, val_foldl_axpy _ (fun _ => 0) _ _ _ p.m p.m (fun _ _ => by omega) _
-    (size_zeros _), getElem!_replicate_zero, val_zero, zero_add, sum_map_range'_zero]
+    (size_mk_replicate _ _), getElem!_replicate_zero, val_zero, zero_add, sum_map_range'_zero]
   refine Finset.sum_congr rfl fun r _ => ?_
   unfold axpyTerm
   have hk : 0 ≤ k.val ∧ k.val < 0 + p.m := ⟨Nat.zero_le _, by simp⟩
@@ -231,7 +227,7 @@ theorem reduced_dot (x w : ByteArray) (len j : Nat) : Reduced (p.dot x w len)[j]
   rw [dot_eq_foldl]
   exact reduced_foldl (fun r acc => axpy acc 0 x[r]! w (r * p.m) p.m) p.m
     (fun _ _ => size_axpy ..) _
-    (fun _ _ acc h hr j => reduced_axpy _ _ _ _ _ _ (by omega) j (hr j)) _ (size_zeros _)
+    (fun _ _ acc h hr j => reduced_axpy _ _ _ _ _ _ (by omega) j (hr j)) _ (size_mk_replicate _ _)
     (reduced_replicate_zero _) j
 
 /-- Multiplication by `z` in `R = GF(16)[z]/(f)`, coordinate `c`: the coefficient below plus
@@ -373,7 +369,7 @@ theorem mvec_p1Times (e : Expanded) (x : ByteArray) (r : Fin p.v) :
   -- Of the outer loop only row `r` writes block `r`; the inner sum is over `c ≥ r`.
   funext k
   simp only [mvec]
-  rw [p1Times_eq_foldl, (p.addsTerm_p1Times e x).val_apply (size_zeros _),
+  rw [p1Times_eq_foldl, (p.addsTerm_p1Times e x).val_apply (size_mk_replicate _ _),
     getElem!_replicate_zero, val_zero, zero_add, sum_map_range'_zero]
   rw [Finset.sum_eq_single r]
   · simp only [axpyTerm_block k.isLt, ↓reduceIte, sum_map_range'_eq_sum_ite, mulVec, dotProduct,
@@ -391,13 +387,13 @@ theorem reduced_p1Times (e : Expanded) (x : ByteArray) (j : Nat) :
     Reduced (p.p1Times e x)[j]! := by
   rw [p1Times_eq_foldl]
   exact ((KeepsReduced.foldl _ fun r hr => KeepsReduced.foldl _ fun _ _ =>
-    KeepsReduced.axpy _ _ _ (block_end_le (by simp at hr; omega))) _ (size_zeros _)
+    KeepsReduced.axpy _ _ _ (block_end_le (by simp at hr; omega))) _ (size_mk_replicate _ _)
     (reduced_replicate_zero _)).2 j
 
 /-- The size of `p1Times`. -/
 theorem size_p1Times (e : Expanded) (x : ByteArray) : (p.p1Times e x).size = p.v * p.m := by
   rw [p1Times_eq_foldl]
-  exact ((p.addsTerm_p1Times e x) _ (size_zeros _)).1
+  exact ((p.addsTerm_p1Times e x) _ (size_mk_replicate _ _)).1
 
 /-- `lMat` as nested folds. -/
 theorem lMat_eq_foldl (e : Expanded) : p.lMat e =

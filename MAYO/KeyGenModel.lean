@@ -121,7 +121,8 @@ theorem val_p3Product (e : Expanded) (t : ByteArray) (a b : Fin p.o) (k : Fin p.
     AddsTerm.foldl _ fun _ ha => AddsTerm.foldl _ fun _ _ => AddsTerm.foldl _ fun _ hb =>
       AddsTerm.axpy _ _ _ (block_end_le (mul_add_lt_mul (by simp at ha; omega)
         (by simp at hb; omega)))
-  rw [p3Product, hadd.val_apply (size_zeros _), getElem!_replicate_zero, val_zero, zero_add,
+  rw [p3Product, hadd.val_apply (size_mk_replicate _ _), getElem!_replicate_zero, val_zero,
+    zero_add,
     sum_rect_blocks, sum_map_range'_zero]
   simp only [Matrix.mul_apply, Matrix.transpose_apply, oMat, p2Mat]
 
@@ -160,7 +161,8 @@ theorem p3Mat_p3_eq (e : Expanded) (t : ByteArray) (k : Fin p.m) :
   simp only [p3Mat, upper, Fin.le_def]
   by_cases hab : a.val ≤ b.val
   · simp only [hab, ite_true]
-    rw [p3_eq_foldl, hadd.val_apply (size_zeros _), getElem!_replicate_zero, val_zero, zero_add,
+    rw [p3_eq_foldl, hadd.val_apply (size_mk_replicate _ _), getElem!_replicate_zero, val_zero,
+      zero_add,
       sum_map_range'_zero]
     simp only [sum_map_range'_eq_sum_ite, addTerm_block k.isLt]
     rw [Finset.sum_eq_single a, Finset.sum_eq_single b]

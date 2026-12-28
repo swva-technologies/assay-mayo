@@ -172,7 +172,7 @@ theorem keepsReduced_evalPublicMap (p1 p2 p3 lam : ByteArray) (ss : Array ByteAr
       split
       · exact p.reduced_dot _ _ _ _
       · exact reduced_addInto _ _ _ _ _ (by simp) j' (p.reduced_dot _ _ _ _)
-          fun _ _ => p.reduced_dot _ _ _ _))) _ (size_zeros _) (reduced_replicate_zero _)
+          fun _ _ => p.reduced_dot _ _ _ _))) _ (size_mk_replicate _ _) (reduced_replicate_zero _)
 
 /-- The public seed has `16` bytes. -/
 theorem size_pkSeed (skSeed : ByteArray) : (p.expand skSeed).pkSeed.size = pkSeedBytes := by
@@ -186,7 +186,8 @@ theorem expandP1P2_pkSeed (skSeed : ByteArray) :
 /-- `P₃` has `triangle o · m` elements. -/
 theorem size_p3 (e : Expanded) (t : ByteArray) : (p.p3 e t).size = triangle p.o * p.m := by
   rw [p3_eq_foldl, size_foldl_of_size _ (fun a acc => size_foldl_of_size _ (fun b acc => by
-    unfold p3Step; split <;> simp) _ acc), size_zeros]
+    unfold p3Step; split <;> simp) _ acc)]
+  exact size_mk_replicate _ _
 
 /-- The expanded `P₂` has `(n - o) o m` elements (for even `m`). -/
 theorem size_p2 (hm : p.m % 2 = 0) (skSeed : ByteArray) :
