@@ -34,3 +34,26 @@ nibble of byte `j`, so decoding the whole AES-CTR stream nibble by nibble gives 
 layout (every parameter set has even `m`). `P₁` is upper triangular and read without its
 transpose in `P₁ O`, as `P1_times_O` does; `Upper` adds entry `(b, a)` into `(a, b)` for
 `a < b`.
+
+## Signing and verification
+
+`MAYO/Sign.lean` follows Algorithm 7 on the compact secret key, as `mayo_sign_signature` does
+(it expands the key without materialising `L`; the model computes `L` once per signature, which
+gives the same system). Matrices with `m` rows are stored column by column, each column an
+`m`-vector, so every `E_{ij}` acts on whole columns by `mulZPow`. The whipping schedules are the
+reference's `WHIP_POS_*` tables, which give each label's position; `whipExponent` reads them
+symmetrically.
+
+`SampleSolution` is the specification's Algorithm 2 with Algorithm 1's elimination. Its output
+does not depend on how the elimination is scheduled: when `A` has rank `m`, it is `r` plus the
+unique solution of `A x' = y - A r` that is zero off the pivot columns of `A`'s reduced row
+echelon form. So the model's straightforward elimination agrees with the reference's
+constant-time one.
+
+`Λ` uses AES-128 in counter mode with a nonzero IV, the counter XORed into it (the specification
+§ 2.1.3; the reference's `derive_lambda` XORs a 32-bit big-endian counter into the last four
+bytes, the same for fewer than 2³² blocks). VCVio's `Rijndael.ctrKeystream` adds the counter to
+the IV, which differs once the IV's low bytes carry, so `lambdaStream` builds the blocks itself.
+
+Verification follows Algorithm 8, through `w_j = P s_j` for the upper-triangular
+`P = [[P₁, P₂], [0, P₃]]`, as the reference's `eval_public_map` does: `uᵢⱼ = sᵢ · wⱼ + sⱼ · wᵢ`.

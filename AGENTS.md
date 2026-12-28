@@ -46,6 +46,9 @@ MAYO/
   Parameters.lean        The four round-3 parameter sets; sizes proved equal to the reference's constants and the specification's table
   Field.lean             GF(16) (Assay's field4) one element per byte: product table, nibble decode and encode, axpy
   KeyGen.lean            Key generation (executable): SHAKE256 for seed_pk and O, AES-128-CTR for P1 and P2, P3 = Upper(O^T (P1 O + P2))
+  Whipping.lean          The tails of f(z) and the whipping schedules; multiplication by z^e (the matrices E_ij)
+  Sign.lean              Signing (executable): salt, t and Lambda, the linear system with L folded into M_0, SampleSolution, retries
+  Verify.lean            Verification (executable): P*(s) + L(Lambda, s) = t
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze

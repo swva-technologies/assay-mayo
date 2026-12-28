@@ -13,8 +13,8 @@ specification, pinned by SHA-256: recorded in [`docs/PLAN.md`](docs/PLAN.md).
 | Item | Status |
 |------|--------|
 | Parameter sets | the four round-3 sets; sizes proved equal to the reference's constants and the specification's table |
-| Key generation, signing, verification | key generation reproduces every KAT key pair; signing and verification not started |
-| Known-answer tests | fetched and SHA-256 checked; layout, seeds, messages and key pairs of all 400 tests checked |
+| Key generation, signing, verification | executable; every KAT key pair and signature reproduced |
+| Known-answer tests | all 400: key pairs and signatures match, every signature verifies, rejection cases refused |
 | Correctness and security theorems | not started |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in

@@ -18,10 +18,10 @@ A scheme joins Assay when this repository has (Assay `docs/DEVELOPMENT.md` § 4.
 | 1 | A pinned target (above) | done |
 | 2 | The pinned chain: Assay at a commit, `lean-toolchain` equal to Assay's | done |
 | 3 | Parameter sets as data, sizes proved equal to the specification's tables | done (`sizes_eq_reference`, `sizes_eq_table`) |
-| 4 | Executable key generation, signing and verification on byte arrays | key generation |
-| 5 | All official known-answer tests reproduced through `Assay.Kat.Runner` | |
+| 4 | Executable key generation, signing and verification on byte arrays | done |
+| 5 | All official known-answer tests reproduced through `Assay.Kat.Runner` | done (400) |
 | 6 | Specification quirks recorded (`docs/DEVELOPMENT.md`) | started |
-| 7 | Bridge theorems, or each executable function listed as tested only | key generation listed as tested |
+| 7 | Bridge theorems, or each executable function listed as tested only | listed as tested |
 | 8 | Correctness: honest signatures verify, for every parameter set | |
 | 9 | Security: the scheme's notion as a bound on a named reduction under named assumptions | |
 | 10 | The shared gates in CI (`assay-gates.yml`) | done |
