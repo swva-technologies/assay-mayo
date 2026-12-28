@@ -18,7 +18,7 @@ The specification's `MAYO.Sign` (Algorithm 7) on the compact secret key, as the 
 1. the digest `SHAKE256(M)`, the salt `SHAKE256(digest ‖ R ‖ seed_sk)` for the randomizer `R`,
    and `SHAKE256(digest ‖ salt)`, which gives the target `t` and the key and IV of `Λ`;
 2. `Λ`, an `m × n` matrix, from AES-128 in counter mode with that IV, the block counter XORed
-   into it (`lambdaStream`);
+   into it (VCVio's `Rijndael.ctrXorKeystream`);
 3. for `ctr = 0, …, 255`: the vinegar vectors `v₀, …, v_{k-1}` and the randomness `r` from
    `SHAKE256(digest ‖ salt ‖ seed_sk ‖ ctr)`, the linear system `A x = y` of the whipped map
    with the linear term folded into `M₀`, and the specification's `SampleSolution`, until it
@@ -37,18 +37,6 @@ open VCVio.Algorithms Assay.Kat.Bytes
 
 /-- The `m`-vector at `off` in `b`. -/
 @[inline] def slice (b : ByteArray) (off len : Nat) : ByteArray := b.extract off (off + len)
-
-/-- The 16-byte block `iv ⊕ i`, `i` written big-endian over the whole block. -/
-def xorCounterBlock (iv : ByteArray) (i : Nat) : ByteArray :=
-  ⟨Array.ofFn (n := 16) fun j => iv[j.val]! ^^^ ((i >>> (8 * (15 - j.val))) % 256).toUInt8⟩
-
-/-- The first `len` bytes of AES-128 under `key` of the blocks `iv ⊕ 0, iv ⊕ 1, …` (the
-specification's `AES-128-CTR(seed, iv, l)`, the reference's `derive_lambda`). -/
-def lambdaStream (key iv : ByteArray) (len : Nat) : ByteArray :=
-  let w := Rijndael.expandKey .aes128 key
-  let blocks := (len + 15) / 16
-  (Nat.fold blocks (fun i _ out => out ++ Rijndael.encryptWithSchedule .aes128 w
-    (xorCounterBlock iv i)) ByteArray.empty).extract 0 len
 
 /-- The inverse of a nonzero element of `GF(16)` (and `0` for `0`). -/
 def ginv (a : UInt8) : UInt8 := Id.run do
@@ -196,8 +184,8 @@ def sign (skSeed msg rnd : ByteArray) : Option ByteArray := Id.run do
   let salt := Keccak.shake256 (digest ++ rnd ++ skSeed) p.saltBytes
   let h := Keccak.shake256 (digest ++ salt) (p.mBytes + 32)
   let t := decode h m
-  let lam := decode (lambdaStream (slice h p.mBytes 16) (slice h (p.mBytes + 16) 16)
-    (n * m / 2)) (n * m)
+  let lam := decode (Rijndael.ctrXorKeystream .aes128 (slice h p.mBytes 16)
+    (slice h (p.mBytes + 16) 16) (n * m / 2)) (n * m)
   for ctr in [0:256] do
     let vBytes := Keccak.shake256 (digest ++ salt ++ skSeed ++ ByteArray.mk #[ctr.toUInt8])
       (k * p.vBytes + p.rBytes)

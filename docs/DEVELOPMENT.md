@@ -53,7 +53,8 @@ constant-time one.
 `Λ` uses AES-128 in counter mode with a nonzero IV, the counter XORed into it (the specification
 § 2.1.3; the reference's `derive_lambda` XORs a 32-bit big-endian counter into the last four
 bytes, the same for fewer than 2³² blocks). VCVio's `Rijndael.ctrKeystream` adds the counter to
-the IV, which differs once the IV's low bytes carry, so `lambdaStream` builds the blocks itself.
+the IV, which differs once the IV's low bytes carry, so the model uses VCVio's
+`Rijndael.ctrXorKeystream`, the variant with the counter XORed into the block.
 
 Verification follows Algorithm 8, through `w_j = P s_j` for the upper-triangular
 `P = [[P₁, P₂], [0, P₃]]`, as the reference's `eval_public_map` does: `uᵢⱼ = sᵢ · wⱼ + sⱼ · wᵢ`.

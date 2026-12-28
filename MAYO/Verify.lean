@@ -73,8 +73,8 @@ def verify (pk msg sig : ByteArray) : Bool :=
   let digest := Keccak.shake256 msg p.digestBytes
   let h := Keccak.shake256 (digest ++ salt) (p.mBytes + 32)
   let t := decode h m
-  let lam := decode (lambdaStream (slice h p.mBytes 16) (slice h (p.mBytes + 16) 16)
-    (n * m / 2)) (n * m)
+  let lam := decode (Rijndael.ctrXorKeystream .aes128 (slice h p.mBytes 16)
+    (slice h (p.mBytes + 16) 16) (n * m / 2)) (n * m)
   let s := decode sig (k * n)
   let ss := (Array.range k).map fun i => slice s (i * n) n
   p.evalPublicMap p1 p2 p3 lam ss == t
