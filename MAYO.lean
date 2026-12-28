@@ -1,6 +1,6 @@
 module
 
-public import MAYO.KeyGen
+public import MAYO.Verify
 
 /-!
 # MAYO
