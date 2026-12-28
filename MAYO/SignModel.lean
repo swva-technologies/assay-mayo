@@ -24,33 +24,6 @@ namespace MAYO
 
 open Assay Assay.Kat.Bytes Assay.Multivariate Matrix
 
-/-- An entry of a slice of a byte array, in range or not. -/
-theorem getElem!_extract (b : ByteArray) (o e i : Nat) :
-    (b.extract o e)[i]! = if o + i < e then b[o + i]! else 0 := by
-  by_cases h1 : i < (b.extract o e).size
-  · rw [getElem!_pos _ i h1, ByteArray.getElem_extract]
-    simp only [ByteArray.size_extract] at h1
-    rw [getElem!_pos b _ (by omega)]
-    simp only [show o + i < e by omega, ↓reduceIte]
-  · rw [getElem!_neg _ i h1]
-    simp only [ByteArray.size_extract, not_lt] at h1
-    split_ifs with h2
-    · rw [getElem!_neg b _ (by omega)]
-    · rfl
-
-/-- A sum over `r < k o` as a double sum over `i < k`, `c < o`, with `r = i o + c`. -/
-theorem sum_fin_mul {M : Type*} [AddCommMonoid M] (f : Nat → M) (k o : Nat) :
-    ∑ r : Fin (k * o), f r.val = ∑ i : Fin k, ∑ c : Fin o, f (i.val * o + c.val) := by
-  have hin : ∀ i : Fin k, ∑ c : Fin o, f (i.val * o + c.val) =
-      ∑ c ∈ Finset.range o, f (i.val * o + c) :=
-    fun i => Fin.sum_univ_eq_sum_range (fun c => f (i.val * o + c)) o
-  rw [Fin.sum_univ_eq_sum_range f, Finset.sum_congr rfl fun i _ => hin i,
-    Fin.sum_univ_eq_sum_range (fun i => ∑ c ∈ Finset.range o, f (i * o + c)) k]
-  clear hin
-  induction k with
-  | zero => simp
-  | succ k ih => rw [Nat.succ_mul, Finset.sum_range_add, ih, Finset.sum_range_succ]
-
 namespace ParamSet
 
 variable (p : ParamSet)
@@ -58,7 +31,7 @@ variable (p : ParamSet)
 /-- The `m`-vector of a slice is the `m`-vector at its offset. -/
 theorem mvec_slice (b : ByteArray) (off : Nat) : p.mvec (slice b off p.m) 0 = p.mvec b off := by
   funext k
-  simp only [mvec, slice, getElem!_extract, Nat.zero_add, Nat.add_lt_add_iff_left, k.isLt,
+  simp only [mvec, slice, getElem!_extract_bytes, Nat.zero_add, Nat.add_lt_add_iff_left, k.isLt,
     ↓reduceIte]
 
 /-- `mMat` as folds: the products with `L`, and for `i = 0` the columns of `Λ`. -/
@@ -192,7 +165,7 @@ theorem mvec_dot_systemColumns (e : Expanded) (hp2 : e.p2.size = p.v * p.o * p.m
         (fun i => vecOf vs[i.val]! 0 p.v) (fun i => vecOf x (i.val * p.o) p.o) +
       ∑ i : Fin p.k, p.whipMap i ⟨0, hk⟩
         (p.lamMat lam *ᵥ oilVector (p.oMat e.o) (vecOf x (i.val * p.o) p.o)) := by
-  rw [mvec_dot, sum_fin_mul (fun r => val x[r]! • p.mvec _ (r * p.m))]
+  rw [mvec_dot, sum_fin_mul_eq_sum_sum (fun r => val x[r]! • p.mvec _ (r * p.m))]
   simp only [mvec_systemColumns, Finset.smul_sum, ← map_smul]
   rw [Finset.sum_congr rfl fun i _ => Finset.sum_comm]
   simp only [← map_sum, getElem!_map_range_eq, Fin.isLt, ↓reduceIte]

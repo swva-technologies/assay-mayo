@@ -51,9 +51,8 @@ theorem val_xor (a b : UInt8) : val (a ^^^ b) = val a + val b := by
 
 /-- The low nibble stands for the same element. -/
 @[simp] theorem val_and_15 (b : UInt8) : val (b &&& 15) = val b := by
-  simp only [val, UInt8.toNat_and]
-  congr 1
-  rw [show (UInt8.toNat 15) = 2 ^ 4 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_mod]
+  simp only [val]
+  rw [uint8_toNat_and_0xf, Nat.mod_mod]
 
 /-- Two reduced bytes standing for the same element are equal. -/
 theorem eq_of_val_eq {a b : UInt8} (ha : Reduced a) (hb : Reduced b) (h : val a = val b) :
@@ -106,26 +105,16 @@ theorem val_getElem!_mulTable {a b : Nat} (ha : a < 16) (hb : b < 16) :
     Nat.mod_eq_of_lt (mul_lt_16 _ _)]
   exact BinaryField.elem_mul _ BinaryField.field4_wellFormed _ _
 
-/-- The low nibble of a byte. -/
-theorem toNat_and_15_lt (b : UInt8) : (b &&& 15).toNat < 16 := by
-  rw [UInt8.toNat_and]
-  exact lt_of_le_of_lt Nat.and_le_right (by decide)
-
-/-- The low nibble's value. -/
-theorem toNat_and_15 (b : UInt8) : (b &&& 15).toNat = b.toNat % 16 := by
-  rw [UInt8.toNat_and, show (UInt8.toNat 15) = 2 ^ 4 - 1 from rfl,
-    Nat.and_two_pow_sub_one_eq_mod]
-
 /-- Products are reduced. -/
 theorem reduced_gmul (a b : UInt8) : Reduced (gmul a b) := by
   unfold gmul
-  exact reduced_getElem!_mulTable (toNat_and_15_lt a) (toNat_and_15_lt b)
+  exact reduced_getElem!_mulTable (uint8_toNat_and_0xf_lt a) (uint8_toNat_and_0xf_lt b)
 
 /-- **The product table computes the product.** -/
 theorem val_gmul (a b : UInt8) : val (gmul a b) = val a * val b := by
   unfold gmul
-  rw [val_getElem!_mulTable (toNat_and_15_lt a) (toNat_and_15_lt b), toNat_and_15,
-    toNat_and_15]
+  rw [val_getElem!_mulTable (uint8_toNat_and_0xf_lt a) (uint8_toNat_and_0xf_lt b), uint8_toNat_and_0xf,
+    uint8_toNat_and_0xf]
   rfl
 
 /-- `axpy` keeps the size. -/
@@ -150,8 +139,8 @@ theorem val_axpy (acc : ByteArray) (off : Nat) (c : UInt8) (x : ByteArray) (xOff
   · simp only [beq_iff_eq, hc, ↓reduceIte]
     rw [getElem!_pointwise _ _ _ _ h]
     split
-    · rw [val_xor, val_getElem!_mulTable (toNat_and_15_lt c) (toNat_and_15_lt _), toNat_and_15,
-        toNat_and_15]
+    · rw [val_xor, val_getElem!_mulTable (uint8_toNat_and_0xf_lt c) (uint8_toNat_and_0xf_lt _), uint8_toNat_and_0xf,
+        uint8_toNat_and_0xf]
       rfl
     · rw [add_zero]
 
@@ -165,7 +154,7 @@ theorem reduced_axpy (acc : ByteArray) (off : Nat) (c : UInt8) (x : ByteArray) (
   · exact hj
   · rw [getElem!_pointwise _ _ _ _ h]
     split
-    · exact hj.xor (reduced_getElem!_mulTable (toNat_and_15_lt _) (toNat_and_15_lt _))
+    · exact hj.xor (reduced_getElem!_mulTable (uint8_toNat_and_0xf_lt _) (uint8_toNat_and_0xf_lt _))
     · exact hj
 
 /-- `addInto` keeps the size. -/

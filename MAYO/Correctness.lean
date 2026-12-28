@@ -28,26 +28,6 @@ namespace MAYO
 
 open VCVio.Algorithms Assay Assay.Kat.Bytes Assay.Multivariate Matrix
 
-/-- The packing identities on nibbles, checked on all `16 × 16` pairs. -/
-theorem nibble_fin : ∀ i j : Fin 16,
-    ((i.val.toUInt8 ||| (j.val.toUInt8 <<< 4)) &&& 15 = i.val.toUInt8) ∧
-    ((i.val.toUInt8 ||| (j.val.toUInt8 <<< 4)) >>> 4 = j.val.toUInt8) := by decide
-
-/-- A byte's low nibble, as a number below `16`. -/
-theorem and_15_eq_toUInt8 (a : UInt8) :
-    a &&& (15 : UInt8) = (⟨(a &&& 15).toNat, toNat_and_15_lt a⟩ : Fin 16).val.toUInt8 := by
-  simp
-
-/-- The low nibble of a packed byte. -/
-theorem pack_and_15 (a b : UInt8) :
-    ((a &&& (15 : UInt8)) ||| ((b &&& (15 : UInt8)) <<< 4)) &&& (15 : UInt8) = a &&& 15 := by
-  rw [and_15_eq_toUInt8 a, and_15_eq_toUInt8 b]; exact (nibble_fin _ _).1
-
-/-- The high nibble of a packed byte. -/
-theorem pack_shiftRight_4 (a b : UInt8) :
-    ((a &&& (15 : UInt8)) ||| ((b &&& (15 : UInt8)) <<< 4)) >>> 4 = b &&& 15 := by
-  rw [and_15_eq_toUInt8 a, and_15_eq_toUInt8 b]; exact (nibble_fin _ _).2
-
 /-- `decode b n` has `n` elements. -/
 @[simp] theorem size_decode (b : ByteArray) (n : Nat) : (decode b n).size = n := by
   unfold decode; simp only [ByteArray.size, Array.size_ofFn]
@@ -85,12 +65,12 @@ theorem val_decode_encode (e : ByteArray) {n j : Nat} (hj : j < n) (he : j < e.s
     have : 2 * (j / 2) = j := by omega
     erw [Array.getElem_ofFn]
     simp only [this]
-    rw [pack_and_15, val_and_15]
+    rw [(uint8_pack_nibbles _ _).1, val_and_15]
   · rename_i h
     have h1 : 2 * (j / 2) + 1 = j := by omega
     erw [Array.getElem_ofFn]
     simp only [h1]
-    rw [getElem?_pos e j he, Option.getD_some, pack_shiftRight_4, val_and_15,
+    rw [getElem?_pos e j he, Option.getD_some, (uint8_pack_nibbles _ _).2, val_and_15,
       getElem!_pos e j he]
 
 /-- Decoding reads only the bytes it needs: a suffix past them does not matter. -/
@@ -141,8 +121,7 @@ theorem val_signatureVectors_vinegar (hon : p.o ≤ p.n) (e : Expanded) (vs : Ar
     Nat.zero_add, mulVec, dotProduct, oMat]
   congr 1
   rw [Fin.sum_univ_eq_sum_range (fun c => val e.o[a.val * p.o + c]! * val x[i * p.o + c]!),
-    Finset.sum_eq_multiset_sum, Finset.range_val, Multiset.range, Multiset.map_coe,
-    Multiset.sum_coe]
+    list_sum_map_range]
 
 /-- The oil part of a signature vector: `xᵢ`. -/
 theorem val_signatureVectors_oil (hon : p.o ≤ p.n) (e : Expanded) (vs : Array ByteArray)
@@ -166,7 +145,7 @@ theorem sumVec_signatureVectors (hon : p.o ≤ p.n) (e : Expanded) (vs : Array B
   have hent : ∀ a, a < p.n → val (slice (decode (encode (p.signatureVectors e vs x) ++ salt)
       (p.k * p.n)) (i * p.n) p.n)[a]! = val (p.signatureVectors e vs x)[i * p.n + a]! := by
     intro a ha
-    rw [slice, getElem!_extract, ite_eq_left (by omega),
+    rw [slice, getElem!_extract_bytes, ite_eq_left (by omega),
       decode_append _ _ (by simp), val_decode_encode _ (hlt a ha) (by simpa using hlt a ha)]
   funext c
   cases c with
