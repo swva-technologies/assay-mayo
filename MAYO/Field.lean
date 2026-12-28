@@ -42,7 +42,7 @@ def decode (b : ByteArray) (n : Nat) : ByteArray :=
 high nibble zero when the count is odd (the reference's `encode`). -/
 def encode (e : ByteArray) : ByteArray :=
   ⟨Array.ofFn (n := (e.size + 1) / 2) fun i =>
-    e[2 * i.val]! ||| (e[2 * i.val + 1]! <<< 4)⟩
+    e[2 * i.val]! ||| ((e[2 * i.val + 1]?).getD 0 <<< 4)⟩
 
 /-- Add `c · x[xOff, xOff + len)` into `acc[accOff, accOff + len)`. -/
 @[inline] def axpy (acc : ByteArray) (accOff : Nat) (c : UInt8) (x : ByteArray)
