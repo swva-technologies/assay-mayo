@@ -9,4 +9,6 @@ theorem). A pull request that changes a headline statement updates this table an
 | Declaration | Module | Status |
 |-------------|--------|--------|
 | `MAYO.ParamSet`, `allParamSets`, `mayo1`, `mayo2`, `mayo3`, `mayo5` | `MAYO/Parameters.lean` | Data |
+| `MAYO.mulTable`, `gmul`, `decode`, `encode`, `axpy`, `addInto` | `MAYO/Field.lean` | Tested: through the known-answer tests |
+| `MAYO.aesCtr`, `ParamSet.expandP1P2`, `ParamSet.expand`, `ParamSet.p1OPlusP2`, `ParamSet.p3`, `ParamSet.publicKeyOf` | `MAYO/KeyGen.lean` | Tested: every KAT key pair (400) |
 | `MAYO.sizes_eq_reference` (the sizes computed from the parameters are the reference's `mayo_constants.h`), `MAYO.sizes_eq_table` (and the specification's Table 2.1) | `MAYO/Parameters.lean` | Proved |
