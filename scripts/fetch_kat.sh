@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 #
 # Known-answer tests of MAYO round 3 into kat/reference/PQCsignKAT_<sk bytes>_<set>.rsp.
 #
