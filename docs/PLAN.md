@@ -21,9 +21,9 @@ A scheme joins Assay when this repository has (Assay `docs/DEVELOPMENT.md` § 4.
 | 4 | Executable key generation, signing and verification on byte arrays | done |
 | 5 | All official known-answer tests reproduced through `Assay.Kat.Runner` | done (400) |
 | 6 | Specification quirks recorded (`docs/DEVELOPMENT.md`) | started |
-| 7 | Bridge theorems, or each executable function listed as tested only | listed as tested |
-| 8 | Correctness: honest signatures verify, for every parameter set | |
-| 9 | Security: the scheme's notion as a bound on a named reduction under named assumptions | |
+| 7 | Bridge theorems, or each executable function listed as tested only | bridges for verification and the signer's system (M3); the rest listed as tested |
+| 8 | Correctness: honest signatures verify, for every parameter set | done (`verify_sign_of_mem`) |
+| 9 | Security: the scheme's notion as a bound on a named reduction under named assumptions | done: EUF-NMA proved; EUF-CMA under the named assumption `SimulatesSigner` |
 | 10 | The shared gates in CI (`assay-gates.yml`) | done |
 | 11 | Differential tests against the reference (`Assay.Kat.Differential`, the `differential-command` of the gates) | |
 
@@ -44,8 +44,10 @@ One pull request per milestone, each with every test passing locally.
 - **M3 bridge and correctness** (done): the byte-level functions compute Assay's
   `Multivariate` public system and the whipped map (`Assay.Multivariate.Whipped`); honest
   signatures verify (`verify_sign_of_mem`).
-- **M4 security**: EUF-CMA as in the specification's proof, with its assumptions named in
-  Assay's problem library. MAYO keeps the salt when a signing attempt fails and retries the
-  sampler's randomness, as round-3 UOV does, so the shape of UOV's proofs applies (EUF-NMA,
-  then EUF-CMA under a named signing assumption).
+- **M4 security** (done): EUF-NMA with `h = SHAKE256(SHAKE256(M) ‖ salt)` as a random oracle,
+  reduced to inverting the public map at a uniform `h` (`prEvent_nmaExperiment_le`); EUF-CMA
+  under the named simulator assumption `SimulatesSigner`, plus a collision of the message
+  digest found by a named finder (`unforgeableAdvantage_le`). MAYO keeps the salt when a
+  signing attempt fails and retries the sampler's randomness, as round-3 UOV does, so no
+  statistical simulator exists and the assumption stays named.
 - **M5 differential tests** against the reference built under ASan and UBSan.

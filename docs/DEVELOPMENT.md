@@ -78,3 +78,14 @@ map plus the linear term, `whippedEval` and `linearTerm`, of the public system o
 `P₂` (`P₃` is `publicP3`), and the signer's linear system is the trapdoor of
 `Assay.Multivariate.Whipped`: in characteristic two, `A x = y` puts the signature points
 `(vᵢ + O xᵢ, xᵢ)` on `t`.
+
+The security proofs follow the UOV model's. The outer hash `h = SHAKE256(SHAKE256(M) ‖ salt)` is
+the random oracle; it fixes both `t` and the seed of `Λ`, so the no-message bound reduces to
+inverting the public map with its linear term at a uniform `h`, and the signing simulator
+draws the seed of `Λ` with the signature, computes `t = P*(s) + L(Λ, s)` and programs
+`h = t ‖ seed`. The inner hash `SHAKE256(M)` is an ordinary function: a programmed input is a
+signed message's digest and its salt, so the forgery's hash input can only meet one through a
+collision of the digest, which `collisionFinder` outputs. In the random-oracle scheme the salt
+is uniform; the reference derives it as `SHAKE256(SHAKE256(M) ‖ R ‖ seed_sk)` from a fresh
+`R` (`sign_eq_signDigest`). As for round-3 UOV, the signer retries with the salt fixed, so the
+chosen-message bound keeps the simulator assumption `SimulatesSigner` named.
