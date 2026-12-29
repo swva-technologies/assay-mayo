@@ -59,6 +59,15 @@ the IV, which differs once the IV's low bytes carry, so the model uses VCVio's
 Verification follows Algorithm 8, through `w_j = P s_j` for the upper-triangular
 `P = [[P₁, P₂], [0, P₃]]`, as the reference's `eval_public_map` does: `uᵢⱼ = sᵢ · wⱼ + sⱼ · wᵢ`.
 
+## Differential tests
+
+`scripts/build_reference.sh` compiles the reference as its CMake reference build does
+(`MAYO_BUILD_TYPE_REF`, dynamic parameters, the NIST generator of
+`src/common/randombytes_ctrdrbg.c`), with Assay's driver of the NIST API. The reference's
+`crypto_sign` and `crypto_sign_open` take `size_t` lengths where the driver passes
+`unsigned long long`, so `differential/mayo_nist_api.c` calls `mayo_sign` and `mayo_open`
+itself and converts the lengths; it is the reference's `src/mayo_<i>/api.c` otherwise.
+
 ## Proofs
 
 A byte stands for the element of `GF(16)` of its low nibble (`MAYO.val`, on Assay's `field4`).

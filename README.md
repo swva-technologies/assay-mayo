@@ -16,6 +16,7 @@ specification, pinned by SHA-256: recorded in [`docs/PLAN.md`](docs/PLAN.md).
 | Key generation, signing, verification | executable; every KAT key pair and signature reproduced |
 | Known-answer tests | all 400: key pairs and signatures match, every signature verifies, rejection cases refused |
 | Correctness | proved: honest signatures verify, every parameter set (`MAYO.verify_sign_of_mem`) |
+| Differential tests | keys, signed messages and verdicts agree with the reference built under ASan and UBSan, on random and modified inputs (`lake exe diff`) |
 | Security theorems | EUF-NMA proved in the random-oracle model, reduced to inverting the public map (`prEvent_nmaExperiment_le`); EUF-CMA proved under the named simulator assumption `SimulatesSigner` (`unforgeableAdvantage_le`) |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in
@@ -32,9 +33,11 @@ lake build                      # the MAYO library
 lake exe kat                    # known-answer tests (KAT_KEYGEN_TESTS, KAT_SIGN_TESTS,
                                 #   KAT_VERIFY_TESTS, KAT_REJECT_TESTS, KAT_FIRST,
                                 #   KAT_FILES=MAYO_1,...)
+./scripts/build_reference.sh    # the reference, under ASan and UBSan, into .lake/reference/
+lake exe diff                   # differential tests against it (DIFF_CASES, DIFF_FILES, ...)
 ```
 
 CI runs Assay's shared gates (`assay-gates.yml`) at the Assay commit pinned in
 `lakefile.lean`: the build without warnings, no `sorry`, no `axiom` declarations, manifest
 drift, hypothesis consumption, the axiom audit, the headline statement freeze, the naming
-rule and the known-answer tests.
+rule, the known-answer tests and the differential tests against the reference.
