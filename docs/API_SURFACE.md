@@ -2,14 +2,14 @@
 
 Headline declarations of `MAYO` and their status: **Proved** (no hypotheses beyond the
 explicit arguments), **Proved under assumption** (a named hypothesis), **Statement only**
-(never cited as a result), **Tested** (executable, checked by the known-answer tests, not a
-theorem). A pull request that changes a headline statement updates this table and
+(never cited as a result), **Tested** (executable, checked by the known-answer tests and the
+differential tests against the reference, not a theorem). A pull request that changes a headline statement updates this table and
 `scripts/HeadlineStatements.lean` in the same diff.
 
 | Declaration | Module | Status |
 |-------------|--------|--------|
 | `MAYO.ParamSet`, `allParamSets`, `mayo1`, `mayo2`, `mayo3`, `mayo5` | `MAYO/Parameters.lean` | Data |
-| `MAYO.mulTable`, `gmul`, `decode`, `encode`, `axpy`, `addInto` | `MAYO/Field.lean` | Tested: through the known-answer tests |
+| `MAYO.mulTable`, `gmul`, `decode`, `encode`, `axpy`, `addInto` | `MAYO/Field.lean` | Tested: through the known-answer tests; `gmul`, `axpy` and `addInto` also Proved to compute in `GF(16)` (`MAYO/FieldModel.lean`) |
 | `MAYO.aesCtr`, `Expanded`, `ParamSet.expandP1P2`, `ParamSet.expand`, `ParamSet.p1OPlusP2`, `ParamSet.p3`, `ParamSet.publicKeyOf` | `MAYO/KeyGen.lean` | Tested: every KAT key pair (400) |
 | `MAYO.fTail`, `whipPositions`, `whipExponent`, `ParamSet.mulZ`, `ParamSet.mulZPow`, `ParamSet.mulE` | `MAYO/Whipping.lean` | Tested: through the known-answer tests |
 | `MAYO.slice`, `ginv`, `sampleSolution`, `ParamSet.lMat`, `ParamSet.p1Times`, `ParamSet.dot`, `ParamSet.mMat`, `ParamSet.targetVector`, `ParamSet.systemColumns`, `ParamSet.linearSystem`, `ParamSet.rowsOfColumns`, `ParamSet.signatureVectors`, `ParamSet.signAttempt`, `ParamSet.sign` | `MAYO/Sign.lean` | Tested: every KAT signature (400) |

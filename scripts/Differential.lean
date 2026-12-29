@@ -1,3 +1,9 @@
+/-
+  assay-mayo - MAYO signatures on the Assay library
+  Copyright (C) 2026  swva-technologies
+  MIT License; see LICENSE.
+-/
+
 import Assay.Kat.Differential
 import MAYO.KatScheme
 
