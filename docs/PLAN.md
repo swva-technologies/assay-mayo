@@ -25,7 +25,7 @@ A scheme joins Assay when this repository has (Assay `docs/DEVELOPMENT.md` § 4.
 | 8 | Correctness: honest signatures verify, for every parameter set | done (`verify_sign_of_mem`) |
 | 9 | Security: the scheme's notion as a bound on a named reduction under named assumptions | done: EUF-NMA proved; EUF-CMA under the named assumption `SimulatesSigner` |
 | 10 | The shared gates in CI (`assay-gates.yml`) | done |
-| 11 | Differential tests against the reference (`Assay.Kat.Differential`, the `differential-command` of the gates) | |
+| 11 | Differential tests against the reference (`Assay.Kat.Differential`, the `differential-command` of the gates) | done (`lake exe diff`) |
 
 ## Milestones
 
@@ -50,4 +50,5 @@ One pull request per milestone, each with every test passing locally.
   digest found by a named finder (`unforgeableAdvantage_le`). MAYO keeps the salt when a
   signing attempt fails and retries the sampler's randomness, as round-3 UOV does, so no
   statistical simulator exists and the assumption stays named.
-- **M5 differential tests** against the reference built under ASan and UBSan.
+- **M5 differential tests** (done) against the reference built under ASan and UBSan
+  (`scripts/build_reference.sh`, `lake exe diff`).

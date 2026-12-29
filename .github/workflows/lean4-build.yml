@@ -25,3 +25,8 @@ jobs:
       test-command: >-
         ./scripts/fetch_kat.sh && lake build kat &&
         KAT_KEYGEN_TESTS=100 KAT_SIGN_TESTS=10 KAT_VERIFY_TESTS=5 KAT_REJECT_TESTS=2 lake exe kat
+      # Builds the reference from the same package under ASan and UBSan and compares keys,
+      # signed messages and verdicts on random and modified inputs, two cases of every set.
+      differential-command: >-
+        ./scripts/build_reference.sh && lake build diff &&
+        DIFF_CASES=2 lake exe diff

@@ -30,6 +30,8 @@ lake env lean scripts/HeadlineStatements.lean
 ./scripts/fetch_kat.sh          # the official KATs into kat/reference/, SHA-256 checked
 lake exe kat                    # KAT_KEYGEN_TESTS, KAT_SIGN_TESTS, KAT_VERIFY_TESTS,
                                 #   KAT_REJECT_TESTS, KAT_FIRST, KAT_FILES=MAYO_1,...
+./scripts/build_reference.sh    # the reference, under ASan and UBSan, into .lake/reference/
+lake exe diff                   # differential tests against it (DIFF_CASES, DIFF_FILES, ...)
 ```
 
 **Dependencies.** `lakefile.lean` requires Assay at a pinned commit; Mathlib and VCVio come
@@ -57,11 +59,16 @@ MAYO/
   Correctness.lean       Honest signatures verify, every parameter set (proofs)
   Security.lean          EUF-NMA in the random-oracle model ≤ (q + 1) · inverting the public map at a uniform h
   Unforgeable.lean       EUF-CMA under the named simulator assumption SimulatesSigner, plus a digest collision
+  KatScheme.lean         The parameter sets as Assay signature schemes, for the known-answer and differential tests
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze
   KnownAnswerTests.lean  Known-answer tests (`lake exe kat`) on Assay's runner
+  Differential.lean      Differential tests against the reference (`lake exe diff`) on Assay's runner
   fetch_kat.sh           Fetches NIST's round-3 package and unpacks its KATs, SHA-256 checked
+  build_reference.sh     Unpacks the reference from the same package, builds its drivers under ASan and UBSan
+differential/
+  api.h, mayo_nist_api.c The reference behind the NIST signature API, for Assay's driver
 docs/
   PLAN.md                Target and milestones
   API_SURFACE.md         Headline declarations and status
@@ -99,4 +106,5 @@ docs/
 CI calls Assay's reusable workflow `assay-gates.yml` with roots `MAYO`: the build
 without warnings, no `sorry`, no `axiom` declarations, manifest drift, hypothesis
 consumption, the axiom audit, the headline statement freeze, the naming rule on new
-declarations, and the known-answer tests (`lake exe kat`).
+declarations, the known-answer tests (`lake exe kat`) and the differential tests against the
+reference built under the sanitizers (`lake exe diff`).
