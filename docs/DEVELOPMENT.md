@@ -58,3 +58,23 @@ the IV, which differs once the IV's low bytes carry, so the model uses VCVio's
 
 Verification follows Algorithm 8, through `w_j = P s_j` for the upper-triangular
 `P = [[P₁, P₂], [0, P₃]]`, as the reference's `eval_public_map` does: `uᵢⱼ = sᵢ · wⱼ + sⱼ · wᵢ`.
+
+## Proofs
+
+A byte stands for the element of `GF(16)` of its low nibble (`MAYO.val`, on Assay's `field4`).
+The executable `gmul`, `axpy` and `encode` mask their inputs to the low nibble, which changes
+nothing on the reduced bytes the scheme produces, so that the field lemmas hold for every byte;
+`Reduced` bytes (below `16`) are equal when their elements are.
+
+The signer accepts a solution of `SampleSolution` only after checking `A x = y` (`signAttempt`),
+so correctness needs no proof of the elimination: `SampleSolution` returns a solution whenever
+`A` has rank `m` (the known-answer tests never see the check fail). Each attempt is one
+counter's run, and `sign` takes the first that succeeds, which is the reference's loop.
+
+Matrices with `m` rows are `m`-vectors per column (`ParamSet.mvec`); `mulZ` is multiplication by
+`z` modulo `f(z)`, a linear map on them, and `E_{ij}` its power `whipExponent k i j`
+(`ParamSet.whipMap`), symmetric in `i`, `j`. With these, the verifier computes Assay's whipped
+map plus the linear term, `whippedEval` and `linearTerm`, of the public system of `O`, `P₁`,
+`P₂` (`P₃` is `publicP3`), and the signer's linear system is the trapdoor of
+`Assay.Multivariate.Whipped`: in characteristic two, `A x = y` puts the signature points
+`(vᵢ + O xᵢ, xᵢ)` on `t`.

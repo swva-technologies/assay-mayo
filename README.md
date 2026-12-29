@@ -15,7 +15,8 @@ specification, pinned by SHA-256: recorded in [`docs/PLAN.md`](docs/PLAN.md).
 | Parameter sets | the four round-3 sets; sizes proved equal to the reference's constants and the specification's table |
 | Key generation, signing, verification | executable; every KAT key pair and signature reproduced |
 | Known-answer tests | all 400: key pairs and signatures match, every signature verifies, rejection cases refused |
-| Correctness and security theorems | not started |
+| Correctness | proved: honest signatures verify, every parameter set (`MAYO.verify_sign_of_mem`) |
+| Security theorems | not started |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in
 [`docs/API_SURFACE.md`](docs/API_SURFACE.md); cite results only with it.

@@ -6,6 +6,8 @@
 
 module
 
+public import Assay.Kat.Bytes
+
 /-!
 # Parameter sets
 
@@ -23,11 +25,10 @@ specification's Table 2.1 (`sizes_eq_table`).
 
 namespace MAYO
 
+open Assay.Kat.Bytes
+
 /-- The bytes of `k` elements of `GF(16)`, packed two to a byte: `⌈k/2⌉`. -/
 def nibbleBytes (k : Nat) : Nat := (k + 1) / 2
-
-/-- The number of entries of an upper-triangular `k × k` matrix. -/
-def triangle (k : Nat) : Nat := k * (k + 1) / 2
 
 /-- The public-key seed length (every parameter set). -/
 def pkSeedBytes : Nat := 16

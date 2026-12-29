@@ -11,7 +11,13 @@ theorem). A pull request that changes a headline statement updates this table an
 | `MAYO.ParamSet`, `allParamSets`, `mayo1`, `mayo2`, `mayo3`, `mayo5` | `MAYO/Parameters.lean` | Data |
 | `MAYO.mulTable`, `gmul`, `decode`, `encode`, `axpy`, `addInto` | `MAYO/Field.lean` | Tested: through the known-answer tests |
 | `MAYO.aesCtr`, `Expanded`, `ParamSet.expandP1P2`, `ParamSet.expand`, `ParamSet.p1OPlusP2`, `ParamSet.p3`, `ParamSet.publicKeyOf` | `MAYO/KeyGen.lean` | Tested: every KAT key pair (400) |
-| `MAYO.fTail`, `whipPositions`, `whipExponent`, `ParamSet.mulZPow`, `ParamSet.mulE` | `MAYO/Whipping.lean` | Tested: through the known-answer tests |
-| `MAYO.slice`, `ginv`, `sampleSolution`, `ParamSet.lMat`, `ParamSet.p1Times`, `ParamSet.dot`, `ParamSet.linearSystem`, `ParamSet.rowsOfColumns`, `ParamSet.sign` | `MAYO/Sign.lean` | Tested: every KAT signature (400) |
+| `MAYO.fTail`, `whipPositions`, `whipExponent`, `ParamSet.mulZ`, `ParamSet.mulZPow`, `ParamSet.mulE` | `MAYO/Whipping.lean` | Tested: through the known-answer tests |
+| `MAYO.slice`, `ginv`, `sampleSolution`, `ParamSet.lMat`, `ParamSet.p1Times`, `ParamSet.dot`, `ParamSet.mMat`, `ParamSet.targetVector`, `ParamSet.systemColumns`, `ParamSet.linearSystem`, `ParamSet.rowsOfColumns`, `ParamSet.signatureVectors`, `ParamSet.signAttempt`, `ParamSet.sign` | `MAYO/Sign.lean` | Tested: every KAT signature (400) |
 | `MAYO.ParamSet.pTimes`, `ParamSet.evalPublicMap`, `ParamSet.verify` | `MAYO/Verify.lean` | Tested: every KAT signature verifies (400), and every rejection case is refused |
 | `MAYO.sizes_eq_reference` (the sizes computed from the parameters are the reference's `mayo_constants.h`), `MAYO.sizes_eq_table` (and the specification's Table 2.1) | `MAYO/Parameters.lean` | Proved |
+| `MAYO.val_gmul`, `val_axpy`, `val_addInto` (bytes as elements of `GF(16)`: the table product is the field product, `axpy` and `addInto` add) | `MAYO/FieldModel.lean` | Proved |
+| `MAYO.ParamSet.mvec_dot`, `mvec_mulE` (`mulE i j` is `whipMap i j`, a power of multiplication by `z` modulo `f`), `whipMap_comm`, `mvec_p1Times`, `val_lMat` (`lMat` stores `Assay.Multivariate.signMatrix`) | `MAYO/Model.lean` | Proved |
+| `MAYO.ParamSet.p3Mat_p3` (key generation's `P₃` is `Assay.Multivariate.publicP3`) | `MAYO/KeyGenModel.lean` | Proved |
+| `MAYO.ParamSet.mvec_evalPublicMap` (`evalPublicMap` is `Assay.Multivariate.whippedEval` plus `linearTerm`) | `MAYO/VerifyModel.lean` | Proved |
+| `MAYO.ParamSet.mvec_systemColumns`, `mvec_targetVector`, `mvec_dot_systemColumns`, `whippedEval_signature_eq_of_dot_eq` (a solution of `A x = y` gives signature points mapped to `t`) | `MAYO/SignModel.lean` | Proved |
+| `MAYO.val_decode_encode`, `MAYO.ParamSet.pMat_publicKey`, `ParamSet.verify_sign`, `MAYO.verify_sign_of_mem` (honest signatures verify, every parameter set) | `MAYO/Correctness.lean` | Proved |

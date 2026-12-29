@@ -30,8 +30,9 @@ def mulTable : ByteArray :=
   ⟨Array.ofFn (n := 256) fun i =>
     (Assay.BinaryField.field4.mul (i.val / 16) (i.val % 16)).toUInt8⟩
 
-/-- The product of two elements, by the table. -/
-@[inline] def gmul (a b : UInt8) : UInt8 := mulTable[16 * a.toNat + b.toNat]!
+/-- The product of two elements, by the table; each byte is read by its low nibble, so the
+product of any two bytes is the product of the elements they stand for. -/
+@[inline] def gmul (a b : UInt8) : UInt8 := mulTable[16 * (a &&& 15).toNat + (b &&& 15).toNat]!
 
 /-- The first `n` elements of a byte string, low nibble first (the reference's `decode`). -/
 def decode (b : ByteArray) (n : Nat) : ByteArray :=
@@ -39,17 +40,20 @@ def decode (b : ByteArray) (n : Nat) : ByteArray :=
     if j.val % 2 = 0 then b[j.val / 2]! &&& 0xf else b[j.val / 2]! >>> 4⟩
 
 /-- Elements, one per byte, as a byte string, two per byte low nibble first, the last byte's
-high nibble zero when the count is odd (the reference's `encode`). -/
+high nibble zero when the count is odd (the reference's `encode`, which takes elements below
+`16`; each byte is read here by its low nibble). -/
 def encode (e : ByteArray) : ByteArray :=
   ⟨Array.ofFn (n := (e.size + 1) / 2) fun i =>
-    e[2 * i.val]! ||| ((e[2 * i.val + 1]?).getD 0 <<< 4)⟩
+    (e[2 * i.val]! &&& (15 : UInt8)) ||| (((e[2 * i.val + 1]?).getD 0 &&& (15 : UInt8)) <<< 4)⟩
 
-/-- Add `c · x[xOff, xOff + len)` into `acc[accOff, accOff + len)`. -/
+/-- Add `c · x[xOff, xOff + len)` into `acc[accOff, accOff + len)` (bytes read by their low
+nibble, as in `gmul`). -/
 @[inline] def axpy (acc : ByteArray) (accOff : Nat) (c : UInt8) (x : ByteArray)
     (xOff len : Nat) : ByteArray :=
+  let c := c &&& 15
   if c == 0 then acc else
   let row := 16 * c.toNat
-  pointwise acc accOff len fun k e => e ^^^ mulTable[row + x[xOff + k]!.toNat]!
+  pointwise acc accOff len fun k e => e ^^^ mulTable[row + (x[xOff + k]! &&& 15).toNat]!
 
 /-- Add `x[xOff, xOff + len)` into `acc[accOff, accOff + len)`. -/
 @[inline] def addInto (acc : ByteArray) (accOff : Nat) (x : ByteArray) (xOff len : Nat) :
