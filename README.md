@@ -16,7 +16,7 @@ specification, pinned by SHA-256: recorded in [`docs/PLAN.md`](docs/PLAN.md).
 | Key generation, signing, verification | executable; every KAT key pair and signature reproduced |
 | Known-answer tests | all 400: key pairs and signatures match, every signature verifies, rejection cases refused |
 | Correctness | proved: honest signatures verify, every parameter set (`MAYO.verify_sign_of_mem`) |
-| Security theorems | not started |
+| Security theorems | EUF-NMA proved in the random-oracle model, reduced to inverting the public map (`prEvent_nmaExperiment_le`); EUF-CMA proved under the named simulator assumption `SimulatesSigner` (`unforgeableAdvantage_le`) |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in
 [`docs/API_SURFACE.md`](docs/API_SURFACE.md); cite results only with it.

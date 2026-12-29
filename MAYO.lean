@@ -2,6 +2,8 @@ module
 
 public import MAYO.Verify
 public import MAYO.Correctness
+public import MAYO.Security
+public import MAYO.Unforgeable
 
 /-!
 # MAYO

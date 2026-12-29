@@ -34,3 +34,28 @@ example (p : MAYO.ParamSet) (hon : p.o ≤ p.n) (hk : 0 < p.k) (hm : p.m % 2 = 0
     (skSeed msg rnd sig : ByteArray) (h : p.sign skSeed msg rnd = some sig) :
     p.verify (p.publicKeyOf skSeed) msg sig = true :=
   p.verify_sign hon hk hm skSeed msg rnd sig h
+
+-- EUF-NMA in the random-oracle model: at most `q + 1` times the probability that the named
+-- solver inverts the public map at a uniform `h`.
+example (p : MAYO.ParamSet) (q : ℕ)
+    (A : ByteArray → OracleComp p.oracles (ByteArray × ByteArray))
+    (hA : ∀ pk, (A pk).IsQueryBoundP (fun t => t.isRight = true) q) :
+    Pr{let b ← p.nmaExperiment A}[b = true] ≤
+      (q + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver q A)}[b = true] :=
+  p.prEvent_nmaExperiment_le q A hA
+
+-- EUF-CMA in the random-oracle model, under the named simulator assumption: at most `qH + 1`
+-- times the probability that the named solver inverts the public map, plus the named collision
+-- finder's advantage against the message digest, plus `ε`.
+example (p : MAYO.ParamSet) (adv : SignatureAlg.UnforgeableAdversary p.sigAlg) {qS qH : ℕ}
+    {ε : ENNReal}
+    (hS : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaSignQuery p.cmaHashSpec ByteArray ByteArray t = true) qS)
+    (hH : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaHashQuery p.cmaHashSpec ByteArray ByteArray t = true) qH)
+    (hsim : p.SimulatesSigner adv.main ε) :
+    SignatureAlg.unforgeableAdvantage (ProbCompRuntime.rom p.cmaHashSpec) adv ≤
+      (qH + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver qH
+          (p.overlayNmaForger adv.main))}[b = true] +
+        CollisionResistance.crAdvantage p.messageDigest (p.collisionFinder adv.main) + ε :=
+  p.unforgeableAdvantage_le adv hS hH hsim

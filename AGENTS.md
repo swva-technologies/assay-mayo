@@ -55,6 +55,8 @@ MAYO/
   VerifyModel.lean       evalPublicMap is Assay's whipped map plus the linear term (proofs)
   SignModel.lean         The signer's linear system; A x = y puts the signature points on t (proofs)
   Correctness.lean       Honest signatures verify, every parameter set (proofs)
+  Security.lean          EUF-NMA in the random-oracle model ≤ (q + 1) · inverting the public map at a uniform h
+  Unforgeable.lean       EUF-CMA under the named simulator assumption SimulatesSigner, plus a digest collision
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze
